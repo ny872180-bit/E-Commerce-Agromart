@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agro Mart - My Orders & Tracking</title>
+    <meta name="description" content="Track your Agro Mart orders in real-time with live 5-step progress.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="app.js"></script>
+    <style>
+        /* Tab bar */
+        .tab-bar { display:flex;background:var(--bg-color);border-radius:12px;padding:4px;margin:0 1.5rem 0; }
+        .tab-btn { flex:1;padding:0.6rem;border:none;background:transparent;border-radius:9px;font-weight:600;font-size:0.85rem;cursor:pointer;color:var(--text-muted);transition:all 0.2s; }
+        .tab-btn.active { background:white;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+
+        /* Map area */
+        .map-area { flex:0 0 220px;position:relative;background:#e8ede5;background-image:linear-gradient(rgba(0,0,0,0.03)1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.03)1px,transparent 1px);background-size:40px 40px;overflow:hidden; }
+        .road-h { position:absolute;height:6px;background:white;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+        .road-v { position:absolute;width:6px;background:white;border-radius:3px;box-shadow:2px 0 4px rgba(0,0,0,0.1); }
+        .truck-icon { position:absolute;font-size:2rem;animation:driveTruck 6s linear infinite alternate;z-index:10;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.2)); }
+        @keyframes driveTruck { 0%{left:10%;top:55%;} 50%{left:52%;top:55%;} 100%{left:65%;top:30%;} }
+        .dest-pin { position:absolute;right:15%;top:22%;font-size:1.8rem;z-index:10;animation:bounce 1.2s ease-in-out infinite; }
+        @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+        .eta-badge { position:absolute;top:0.75rem;left:50%;transform:translateX(-50%);background:white;padding:0.4rem 1.1rem;border-radius:20px;font-size:0.82rem;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,0.12);z-index:15;display:flex;align-items:center;gap:6px;white-space:nowrap; }
+        .eta-badge .eta-num { color:var(--primary);font-size:1rem; }
+
+        /* Bottom sheet */
+        .bottom-sheet { background:white;border-radius:24px 24px 0 0;padding:1.25rem 1.5rem 1rem;box-shadow:0 -8px 30px rgba(0,0,0,0.08);position:relative;z-index:20;flex:1;overflow-y:auto; }
+        .sheet-handle { width:36px;height:4px;background:var(--border-color);border-radius:2px;margin:0 auto 1rem; }
+
+        /* Step tracker */
+        .step-tracker { display:flex;justify-content:space-between;position:relative;margin-bottom:1.25rem; }
+        .step-tracker::before { content:'';position:absolute;top:18px;left:0;right:0;height:3px;background:var(--border-color);z-index:0; }
+        .step-progress-bar { position:absolute;top:18px;left:0;height:3px;background:var(--primary);z-index:1;border-radius:2px;transition:width 1.5s cubic-bezier(0.4,0,0.2,1); }
+        .step-item { display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:2;flex:1; }
+        .step-circle { width:38px;height:38px;border-radius:50%;background:var(--border-color);color:var(--text-muted);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.08);transition:all 0.5s; }
+        .step-circle.done { background:var(--primary);color:white; }
+        .step-circle.active { background:var(--primary);color:white;box-shadow:0 0 0 5px rgba(5,150,105,0.2);animation:pulseStep 1.5s ease-in-out infinite; }
+        @keyframes pulseStep { 0%,100%{box-shadow:0 0 0 5px rgba(5,150,105,0.2);} 50%{box-shadow:0 0 0 10px rgba(5,150,105,0.04);} }
+        .step-label { font-size:0.6rem;font-weight:600;color:var(--text-muted);text-align:center;line-height:1.3; }
+        .step-label.done-label { color:var(--primary); }
+        .step-label.active-label { color:var(--primary);font-weight:700; }
+        .step-time { font-size:0.58rem;color:var(--text-muted); }
+
+        /* Driver */
+        .driver-card { display:flex;align-items:center;gap:1rem;background:var(--bg-color);border-radius:14px;padding:1rem;margin-top:1rem; }
+        .driver-avatar { width:48px;height:48px;border-radius:12px;overflow:hidden;flex-shrink:0; }
+        .driver-avatar img { width:100%;height:100%;object-fit:cover; }
+        .action-btns { display:flex;gap:8px;margin-left:auto; }
+        .action-btn { width:38px;height:38px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:0.95rem;cursor:pointer; }
+        .btn-call { background:#25D366;color:white; }
+        .btn-msg { background:rgba(5,150,105,0.1);color:var(--primary); }
+
+        /* Orders list */
+        #ordersTab, #trackingTab { display:none; }
+        #ordersTab.show, #trackingTab.show { display:block; }
+
+        @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+    </style>
+</head>
+<body>
+<div class="app-container" style="display:flex;flex-direction:column;height:100vh;overflow:hidden;">
+    <!-- Top Bar -->
+    <header class="top-bar" style="flex-shrink:0;">
+        <button class="icon-btn" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i></button>
+        <div class="title">Orders & Tracking</div>
+        <button onclick="logout()" title="Switch Role" style="background:rgba(239,68,68,0.08);color:#ef4444;border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:6px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;">
+            <i class="fa-solid fa-right-left"></i> Switch
+        </button>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tab-bar" style="margin:0 1.5rem 0.75rem;flex-shrink:0;">
+        <button class="tab-btn active" id="tab-orders" onclick="showTab('orders')">My Orders</button>
+        <button class="tab-btn" id="tab-tracking" onclick="showTab('tracking')">Live Tracking</button>
+    </div>
+
+    <!-- ORDERS TAB -->
+    <div id="ordersTab" class="show" style="flex:1;overflow-y:auto;padding:0 1.5rem 1.5rem;">
+        <div id="orderHistoryList"></div>
+    </div>
+
+    <!-- TRACKING TAB -->
+    <div id="trackingTab" style="flex:1;display:none;flex-direction:column;">
+        <!-- Map -->
+        <div class="map-area">
+            <div class="road-h" style="top:40%;left:5%;width:70%;"></div>
+            <div class="road-h" style="top:60%;left:10%;width:50%;"></div>
+            <div class="road-v" style="left:30%;top:20%;height:60%;"></div>
+            <div class="road-v" style="left:70%;top:30%;height:55%;"></div>
+            <div class="eta-badge"><i class="fa-regular fa-clock" style="color:var(--primary);"></i> ETA: <span class="eta-num" id="etaDisplay">8 min</span></div>
+            <div class="truck-icon" id="truckIcon">🚛</div>
+            <div class="dest-pin">📍</div>
+        </div>
+
+        <!-- Bottom Sheet -->
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div id="trackOrderId" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.75rem;text-align:center;"></div>
+
+            <div style="position:relative;margin-bottom:0.5rem;">
+                <div class="step-tracker" id="stepTracker">
+                    <div class="step-progress-bar" id="progressBar" style="width:0%;"></div>
+                    <div class="step-item"><div class="step-circle" id="step0"><i class="fa-solid fa-check"></i></div><div class="step-label" id="slabel0">Order<br>Placed</div><div class="step-time" id="stime0"></div></div>
+                    <div class="step-item"><div class="step-circle" id="step1"><i class="fa-solid fa-box"></i></div><div class="step-label" id="slabel1">Picked<br>Up</div><div class="step-time" id="stime1"></div></div>
+                    <div class="step-item"><div class="step-circle" id="step2"><i class="fa-solid fa-truck"></i></div><div class="step-label" id="slabel2">In<br>Transit</div><div class="step-time" id="stime2"></div></div>
+                    <div class="step-item"><div class="step-circle" id="step3"><i class="fa-solid fa-map-location-dot"></i></div><div class="step-label" id="slabel3">Out for<br>Delivery</div><div class="step-time" id="stime3"></div></div>
+                    <div class="step-item"><div class="step-circle" id="step4"><i class="fa-solid fa-house"></i></div><div class="step-label" id="slabel4">Delivered</div><div class="step-time" id="stime4"></div></div>
+                </div>
+            </div>
+
+            <div id="statusText" style="text-align:center;font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem;">Loading order status...</div>
+
+            <div class="driver-card">
+                <div class="driver-avatar"><img src="https://i.pravatar.cc/150?img=33" alt="Driver"></div>
+                <div>
+                    <div style="font-weight:700;font-size:0.9rem;">James King</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);"><i class="fa-solid fa-id-badge" style="color:var(--primary);"></i> ID 344556 • ⭐ 4.9</div>
+                </div>
+                <div class="action-btns">
+                    <button class="action-btn btn-call" onclick="showToast('Calling James King...','info')"><i class="fa-solid fa-phone"></i></button>
+                    <button class="action-btn btn-msg" onclick="showToast('Opening chat...','info')"><i class="fa-solid fa-comment-dots"></i></button>
+                </div>
+            </div>
+
+            <!-- Click steps to advance -->
+            <div style="display:flex;gap:0.5rem;margin-top:1rem;flex-wrap:wrap;justify-content:center;">
+                <button onclick="setStep(0)" style="font-size:0.7rem;padding:4px 10px;border:1px solid var(--border-color);border-radius:20px;background:white;cursor:pointer;">Step 1</button>
+                <button onclick="setStep(1)" style="font-size:0.7rem;padding:4px 10px;border:1px solid var(--border-color);border-radius:20px;background:white;cursor:pointer;">Step 2</button>
+                <button onclick="setStep(2)" style="font-size:0.7rem;padding:4px 10px;border:1px solid var(--border-color);border-radius:20px;background:white;cursor:pointer;">Step 3</button>
+                <button onclick="setStep(3)" style="font-size:0.7rem;padding:4px 10px;border:1px solid var(--border-color);border-radius:20px;background:white;cursor:pointer;">Step 4</button>
+                <button onclick="setStep(4)" style="font-size:0.7rem;padding:4px 10px;border:1px solid var(--border-color);border-radius:20px;background:white;cursor:pointer;">Delivered</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // === Tabs ===
+    function showTab(tab) {
+        document.getElementById('tab-orders').classList.toggle('active', tab === 'orders');
+        document.getElementById('tab-tracking').classList.toggle('active', tab === 'tracking');
+        const ordersTab = document.getElementById('ordersTab');
+        const trackingTab = document.getElementById('trackingTab');
+        ordersTab.classList.toggle('show', tab === 'orders');
+        ordersTab.style.display = tab === 'orders' ? 'block' : 'none';
+        trackingTab.style.display = tab === 'tracking' ? 'flex' : 'none';
+    }
+
+    // === Step Tracker ===
+    const steps = [
+        { icon:'fa-check',            time:'10:15 AM' },
+        { icon:'fa-box',              time:'10:32 AM' },
+        { icon:'fa-truck',            time:'10:51 AM' },
+        { icon:'fa-map-location-dot', time:'11:10 AM' },
+        { icon:'fa-house',            time:'' }
+    ];
+    const progressPercents = [0, 25, 50, 75, 100];
+    const etaLabels = ['Confirming...','15 min','10 min','5 min','Delivered! 🎉'];
+    const statusMessages = [
+        'Your order has been placed successfully!',
+        'Your crops have been picked up from the farmer.',
+        'Your order is on its way across the city.',
+        'Out for delivery — almost there!',
+        '✅ Delivered! Enjoy your fresh produce.'
+    ];
+
+    let currentStep = 2;
+
+    function setStep(n) {
+        currentStep = n;
+        document.getElementById('progressBar').style.width = progressPercents[n] + '%';
+        for (let i = 0; i < 5; i++) {
+            const circle = document.getElementById('step' + i);
+            const label  = document.getElementById('slabel' + i);
+            const time   = document.getElementById('stime' + i);
+            circle.className = 'step-circle';
+            label.className  = 'step-label';
+            if (i < n) {
+                circle.className += ' done';
+                circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+                label.className  += ' done-label';
+                if (time) time.innerText = steps[i].time;
+            } else if (i === n) {
+                circle.className += ' active';
+                circle.innerHTML = `<i class="fa-solid ${steps[i].icon}"></i>`;
+                label.className  += ' active-label';
+                if (time) time.innerText = steps[i].time || '';
+            } else {
+                circle.innerHTML = `<i class="fa-solid ${steps[i].icon}"></i>`;
+            }
+        }
+        document.getElementById('statusText').innerText = statusMessages[n];
+        document.getElementById('etaDisplay').innerText = etaLabels[n];
+        if (n === 4) {
+            const truck = document.getElementById('truckIcon');
+            truck.style.animation = 'none';
+            truck.style.left = '65%';
+            truck.style.top  = '30%';
+            truck.innerText  = '✅';
+            showToast('Order Delivered! 🎉 Rate your experience below.', 'success');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderOrderHistory();
+        // Check if coming from checkout with a specific order
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get('orderId') || localStorage.getItem('lastOrderId');
+        if (orderId) {
+            const el = document.getElementById('trackOrderId');
+            if (el) el.innerText = 'Tracking: ' + orderId;
+            showTab('tracking');
+        }
+        setStep(2);
+        // Auto-advance demo
+        setTimeout(() => setStep(3), 4000);
+        setTimeout(() => setStep(4), 9000);
+    });
+</script>
+</body>
+</html>

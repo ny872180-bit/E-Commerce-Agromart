@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro Mart | Admin Control Panel</title>
+    <meta name="description" content="Admin dashboard for Agro Mart - seller verification, fraud monitoring, and platform analytics.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+    <script>enforceAuth('admin');</script>
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; }
+        .admin-container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem 1.5rem; }
+
+        .admin-navbar {
+            background: rgba(15,23,42,0.95); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .admin-navbar .logo { font-size: 1.2rem; font-weight: 800; color: white; display: flex; align-items: center; gap: 10px; }
+        .admin-badge { background: linear-gradient(135deg,#3b82f6,#6366f1); padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; color: white; }
+        .logout-btn { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; }
+        .logout-btn:hover { background: #ef4444; color: white; }
+
+        .admin-hero { padding: 3rem 0 2rem 0; }
+        .admin-hero h1 { font-size: 2.2rem; font-weight: 800; background: linear-gradient(135deg,#60a5fa,#a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+        .admin-hero p  { color: #64748b; font-size: 0.95rem; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-bottom: 2.5rem; }
+        .kpi-card {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 1.5rem;
+            transition: transform 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .kpi-card .kpi-label { color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+        .kpi-card .kpi-value { font-size: 2rem; font-weight: 800; color: white; line-height: 1; }
+        .kpi-card .kpi-trend { font-size: 0.78rem; margin-top: 0.4rem; }
+        .up { color: #10b981; } .down { color: #ef4444; } .neutral { color: #f59e0b; }
+
+        .section-title { font-size: 1.3rem; font-weight: 700; color: white; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 10px; }
+        .section-title .badge-count { background: rgba(239,68,68,0.2); color: #ef4444; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; }
+
+        .glass-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 0.75rem 1rem; color: #64748b; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+        .fraud-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.15); border-radius: 12px; margin-bottom: 0.75rem; }
+        .fraud-icon { width:40px;height:40px; background: rgba(239,68,68,0.15); border-radius:10px; display:flex;align-items:center;justify-content:center; font-size:1.1rem; flex-shrink:0; }
+        .fraud-title { font-weight:600; color:white; font-size:0.9rem; margin-bottom:2px; }
+        .fraud-detail { color:#94a3b8; font-size:0.8rem; }
+        .fraud-resolve-btn { margin-left:auto; background: rgba(16,185,129,0.15); color:#10b981; border: 1px solid rgba(16,185,129,0.3); padding:6px 14px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:600; white-space:nowrap; transition:all 0.2s; }
+        .fraud-resolve-btn:hover { background:#10b981; color:white; }
+
+        .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+
+        @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+    </style>
+</head>
+<body>
+    <nav class="admin-navbar">
+        <div class="logo">🌱 Agro<span style="color:#60a5fa;">Mart</span></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span class="admin-badge">🛡️ Admin Panel</span>
+            <button onclick="window.location.href='login.html'" style="background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.15);padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.85rem;display:flex;align-items:center;gap:6px;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'"><i class="fa-solid fa-arrow-left"></i> Login Page</button>
+            <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-hero fade-in">
+            <h1>Control Tower</h1>
+            <p>Platform health monitoring, seller verification & fraud management</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid fade-in">
+            <div class="kpi-card" style="border-top:3px solid #10b981;">
+                <div class="kpi-label">Total Revenue (Week)</div>
+                <div class="kpi-value">₹1.42L</div>
+                <div class="kpi-trend up">↑ 12.4% vs last week</div>
+            </div>
+            <div class="kpi-card" style="border-top:3px solid #ef4444;">
+                <div class="kpi-label">Goods Spoiled in Transit</div>
+                <div class="kpi-value">4</div>
+                <div class="kpi-trend down">↓ 22% — RMMM Active ✓</div>
+            </div>
+            <div class="kpi-card" style="border-top:3px solid #60a5fa;">
+                <div class="kpi-label">Active Farmers</div>
+                <div class="kpi-value">842</div>
+                <div class="kpi-trend up">↑ 37 new this week</div>
+            </div>
+            <div class="kpi-card" style="border-top:3px solid #f59e0b;">
+                <div class="kpi-label">Pending Verifications</div>
+                <div class="kpi-value" id="pendingCount">3</div>
+                <div class="kpi-trend neutral">⚠ Awaiting review</div>
+            </div>
+        </div>
+
+        <!-- Seller Verification Panel -->
+        <div class="glass-card fade-in">
+            <div class="section-title">
+                <i class="fa-solid fa-user-check" style="color:#60a5fa;"></i>
+                Seller Verification Queue
+                <span class="badge-count" id="pendingBadge">3 Pending</span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Farmer Name</th>
+                            <th>Location</th>
+                            <th>Registered</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sellerTableBody">
+                        <!-- Rendered by app.js -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Fraud Alerts + Charts -->
+        <div class="charts-row fade-in">
+            <div class="glass-card" style="margin-bottom:0;">
+                <div class="section-title"><i class="fa-solid fa-chart-line" style="color:#10b981;"></i> Daily Order Volume (GMV)</div>
+                <canvas id="revenueChart" style="max-height:260px;"></canvas>
+            </div>
+            <div class="glass-card" style="margin-bottom:0;">
+                <div class="section-title"><i class="fa-solid fa-chart-pie" style="color:#a78bfa;"></i> Category Mix</div>
+                <div style="display:flex;align-items:center;justify-content:center;height:80%;">
+                    <canvas id="categoryChart" style="max-height:200px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fraud Detection Panel -->
+        <div class="glass-card fade-in">
+            <div class="section-title"><i class="fa-solid fa-shield-halved" style="color:#ef4444;"></i> Active Fraud Flags</div>
+            <div id="fraudList">
+                <div class="fraud-item">
+                    <div class="fraud-icon">🔁</div>
+                    <div>
+                        <div class="fraud-title">Duplicate Listing Detected</div>
+                        <div class="fraud-detail">Seller ID S009 listed the same product "Basmati Rice" 3 times in 10 minutes. IP: 192.168.1.47</div>
+                    </div>
+                    <button class="fraud-resolve-btn" onclick="this.innerText='Resolved ✓';this.style.color='#10b981';">Resolve</button>
+                </div>
+                <div class="fraud-item">
+                    <div class="fraud-icon">💳</div>
+                    <div>
+                        <div class="fraud-title">Payment Gateway Anomaly</div>
+                        <div class="fraud-detail">3 failed payment attempts from Buyer ID B112 within 5 mins. RMMM R05 Trigger active.</div>
+                    </div>
+                    <button class="fraud-resolve-btn" onclick="this.innerText='Resolved ✓';this.style.color='#10b981';">Resolve</button>
+                </div>
+                <div class="fraud-item">
+                    <div class="fraud-icon">⏰</div>
+                    <div>
+                        <div class="fraud-title">Perishable Listing Age Alert</div>
+                        <div class="fraud-detail">"Fresh Mushrooms" (ID P010) listed 49 hours ago without a buyer. Flash Sale auto-triggered per RMMM R03.</div>
+                    </div>
+                    <button class="fraud-resolve-btn" onclick="this.innerText='Resolved ✓';this.style.color='#10b981';">Resolve</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSellerVerificationTable();
+            updatePendingCount();
+
+            // Revenue Line Chart
+            const ctx1 = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+                    datasets: [{
+                        label: 'Gross Orders (₹)',
+                        data: [12000,19000,15000,22000,18000,24000,32000],
+                        borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.08)',
+                        borderWidth: 3, tension: 0.4, fill: true,
+                        pointBackgroundColor: '#10b981', pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', callback: v => '₹'+v/1000+'k' } },
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                    }
+                }
+            });
+
+            // Category Doughnut Chart
+            const ctx2 = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Stable Goods','Perishables','Grains','Dairy'],
+                    datasets: [{ data: [35,45,12,8], backgroundColor: ['#10b981','#ef4444','#f59e0b','#60a5fa'], borderWidth: 0, hoverOffset: 6 }]
+                },
+                options: { responsive: true, plugins: { legend: { position:'bottom', labels: { color:'#94a3b8', boxWidth:12, font:{size:11} } } } }
+            });
+        });
+
+        // Override to update pending count badge
+        const _origRenderTable = renderSellerVerificationTable;
+        window.renderSellerVerificationTable = function() {
+            _origRenderTable();
+            updatePendingCount();
+        };
+
+        function updatePendingCount() {
+            const sellers = getPendingSellers();
+            const pending = sellers.filter(s => s.status === 'pending').length;
+            const el = document.getElementById('pendingBadge');
+            const cnt = document.getElementById('pendingCount');
+            if (el) el.innerText = pending + ' Pending';
+            if (cnt) cnt.innerText = pending;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agro Mart - Product Details</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="app.js"></script>
+    <style>
+        .product-hero {
+            height: 42vh; background-color: #f1f5f9;
+            position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .product-hero img { width: 80%; height: 80%; object-fit: contain; }
+
+        .hero-top-bar {
+            position: absolute; top: 0; left: 0; width: 100%;
+            padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; z-index: 10;
+        }
+        .hero-btn {
+            width: 40px; height: 40px; border-radius: 50%; background: white;
+            display: flex; align-items: center; justify-content: center;
+            border: none; box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: var(--text-main); font-size: 1.2rem; cursor: pointer;
+        }
+
+        .pagination-dots { position: absolute; bottom: 1.2rem; display: flex; gap: 6px; }
+        .pg-dot { width:6px;height:6px;border-radius:50%;background:var(--border-color); }
+        .pg-dot.active { background:var(--primary);width:16px;border-radius:4px; }
+
+        .details-sheet {
+            background: white; border-radius: 28px 28px 0 0; padding: 1.5rem;
+            margin-top: -24px; position: relative; z-index: 20;
+            flex-grow: 1; overflow-y: auto; padding-bottom: 2rem;
+        }
+
+        .category-label { color:var(--primary);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.4rem; }
+        .product-title { font-size:1.4rem;font-weight:800;color:var(--text-main);margin-bottom:0.3rem; }
+        .meta-row { display:flex;gap:1rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap; }
+        .meta-tag { font-size:0.8rem;color:var(--text-muted);display:flex;align-items:center;gap:4px; }
+
+        .desc-text { color:var(--text-muted);font-size:0.9rem;line-height:1.6;margin-bottom:1rem; }
+
+        .price-section { display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-top:1px solid var(--border-color);border-bottom:1px solid var(--border-color);margin-bottom:1rem; }
+        .final-price { font-size:1.8rem;font-weight:800;color:var(--text-main); }
+        .old-price { font-size:1rem;color:var(--text-muted);text-decoration:line-through;font-weight:400;margin-left:6px; }
+
+        .add-btn { background:var(--primary);color:white;border:none;width:100%;padding:1rem;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;margin-bottom:1.5rem; }
+        .add-btn:active { transform:scale(0.98); }
+        .add-btn:hover { background:var(--primary-dark); }
+
+        /* ===== Rate & Review Section ===== */
+        .review-section { border-top: 1.5px solid var(--border-color); padding-top: 1.5rem; }
+        .review-section h3 { font-size:1.1rem;font-weight:700;color:var(--text-main);margin-bottom:1rem; }
+
+        .agg-rating-row {
+            display: flex; align-items: center; gap: 1rem;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+        }
+        .agg-num { font-size: 3rem; font-weight: 800; color: var(--primary); line-height: 1; }
+        .stars-display { color: #f59e0b; font-size: 1.2rem; letter-spacing: 2px; }
+        .review-count { font-size: 0.82rem; color: var(--text-muted); }
+
+        /* Star Rating Input */
+        .star-rating-input { display: flex; gap: 6px; margin-bottom: 1rem; }
+        .star-btn {
+            font-size: 1.8rem; background: none; border: none; cursor: pointer;
+            color: #d1d5db; transition: color 0.15s, transform 0.15s;
+        }
+        .star-btn.selected { color: #f59e0b; }
+        .star-btn:hover { transform: scale(1.15); }
+
+        .review-form-card { background: #f9fafb; border: 1px solid var(--border-color); border-radius: 14px; padding: 1rem; margin-bottom: 1.5rem; }
+        .review-form-card label { display:block;font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.4rem; }
+        .review-input { width:100%;border:1.5px solid var(--border-color);border-radius:10px;padding:0.75rem;font-size:0.9rem;font-family:inherit;background:white;transition:border-color 0.2s;resize:none; }
+        .review-input:focus { outline:none;border-color:var(--primary); }
+
+        .submit-review-btn { background:var(--primary);color:white;border:none;padding:0.75rem 1.5rem;border-radius:10px;font-weight:700;font-size:0.9rem;cursor:pointer;margin-top:0.75rem;transition:all 0.2s;display:flex;align-items:center;gap:6px; }
+        .submit-review-btn:hover { background:var(--primary-dark); }
+
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+    </style>
+</head>
+<body>
+    <div class="app-container" style="background:white;">
+        <div class="product-hero fade-in">
+            <div class="hero-top-bar">
+                <button class="hero-btn" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+                <button class="hero-btn" id="favBtn" onclick="toggleFav(this)" style="color:var(--text-muted);"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <img src="https://images.unsplash.com/photo-1590005354167-6da97ce2b4dc?w=400&q=80" id="detailImage" alt="Product">
+            <div class="pagination-dots">
+                <div class="pg-dot active"></div><div class="pg-dot"></div><div class="pg-dot"></div>
+            </div>
+        </div>
+
+        <div class="details-sheet fade-in">
+            <div class="category-label" id="detailCat">FRUITS</div>
+            <h1 class="product-title" id="detailName">Organic Lemons</h1>
+
+            <div class="meta-row">
+                <span class="meta-tag"><i class="fa-solid fa-star" style="color:#f59e0b;"></i>
+                    <b id="aggregateRating">4.8</b>&nbsp;<span id="reviewCount">(189 reviews)</span>
+                </span>
+                <span class="meta-tag"><i class="fa-solid fa-truck" style="color:var(--success);"></i> FREE DELIVERY</span>
+            </div>
+
+            <div class="meta-row">
+                <span class="meta-tag" id="detailHarvest"></span>
+                <span class="meta-tag" id="detailSeller"></span>
+            </div>
+
+            <p class="desc-text">Farm-fresh produce sourced directly from verified local farmers. Rich in vitamins and antioxidants — harvested at peak ripeness and delivered within 24 hours for maximum freshness.</p>
+
+            <div style="display:inline-block;background:rgba(245,158,11,0.1);color:var(--warning);padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;margin-bottom:1.25rem;">🏷️ 20% OFF — LIMITED TIME</div>
+
+            <div class="price-section">
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Price per kg</div>
+                    <span class="final-price">₹<span id="detailPrice">58</span></span>
+                    <span class="old-price" id="detailOldPrice">₹72</span>
+                </div>
+                <div class="qty-selector">
+                    <button class="qty-btn" onclick="updateQty(-1)"><i class="fa-solid fa-minus"></i></button>
+                    <span class="qty-val" id="qtyDisplay">1</span>
+                    <button class="qty-btn" onclick="updateQty(1)" style="color:var(--primary);"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+
+            <button class="add-btn" onclick="addCurrentToCart()">
+                <i class="fa-solid fa-cart-arrow-down"></i> ADD TO CART
+            </button>
+
+            <!-- ===== Rate & Review Section ===== -->
+            <div class="review-section">
+                <h3><i class="fa-solid fa-star" style="color:#f59e0b;"></i> Ratings & Reviews</h3>
+
+                <!-- Aggregate Rating -->
+                <div class="agg-rating-row">
+                    <div class="agg-num" id="bigAggRating">4.8</div>
+                    <div>
+                        <div class="stars-display">⭐⭐⭐⭐⭐</div>
+                        <div class="review-count" id="reviewCountBig">Based on 189 reviews</div>
+                    </div>
+                </div>
+
+                <!-- Write Review Form -->
+                <div class="review-form-card">
+                    <div style="font-weight:700;font-size:0.95rem;color:var(--text-main);margin-bottom:0.75rem;">Write a Review</div>
+                    <label>Your Rating</label>
+                    <div class="star-rating-input">
+                        <span class="star-active-count" data-rating="0" style="display:none;"></span>
+                        <button type="button" class="star-btn" data-val="1" onclick="selectStar(1)">★</button>
+                        <button type="button" class="star-btn" data-val="2" onclick="selectStar(2)">★</button>
+                        <button type="button" class="star-btn" data-val="3" onclick="selectStar(3)">★</button>
+                        <button type="button" class="star-btn" data-val="4" onclick="selectStar(4)">★</button>
+                        <button type="button" class="star-btn" data-val="5" onclick="selectStar(5)">★</button>
+                    </div>
+                    <label>Your Name (optional)</label>
+                    <input type="text" id="reviewerName" class="review-input" placeholder="e.g. Priya S." style="margin-bottom:0.75rem;">
+                    <label>Your Comment</label>
+                    <textarea id="reviewComment" class="review-input" rows="3" placeholder="Share your experience with this product..."></textarea>
+                    <button class="submit-review-btn" onclick="submitReview(window.currentDetailId)">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Review
+                    </button>
+                </div>
+
+                <!-- Review List -->
+                <div id="reviewList">
+                    <p style="color:var(--text-muted);text-align:center;font-size:0.9rem;">Loading reviews...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQty = 1;
+        let isFaved = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id') || 1;
+            loadProductDetail(id);
+        });
+
+        function updateQty(change) {
+            currentQty = Math.max(1, currentQty + change);
+            document.getElementById('qtyDisplay').innerText = currentQty;
+        }
+
+        function addCurrentToCart() {
+            if (window.currentDetailId) {
+                addToCart(window.currentDetailId, currentQty, null);
+                showToast(`${currentQty} item(s) added to cart! 🛒`, 'success');
+                setTimeout(() => window.location.href = 'cart.html', 1200);
+            }
+        }
+
+        function toggleFav(btn) {
+            isFaved = !isFaved;
+            btn.innerHTML = isFaved ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
+            btn.style.color = isFaved ? 'var(--danger)' : 'var(--text-muted)';
+        }
+
+        function selectStar(val) {
+            document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+                btn.classList.toggle('selected', idx < val);
+            });
+            document.querySelector('.star-active-count').dataset.rating = val;
+        }
+
+        // Sync the aggregate display with the big display
+        const origRenderAgg = window.renderAggregateRating;
+        window.renderAggregateRating = function(pid) {
+            if (origRenderAgg) origRenderAgg(pid);
+            const r = getReviews(pid);
+            const bigEl = document.getElementById('bigAggRating');
+            const bigCnt = document.getElementById('reviewCountBig');
+            if (bigEl) {
+                const avg = r.length ? (r.reduce((s,rv) => s+rv.rating,0)/r.length).toFixed(1) : '4.8';
+                bigEl.innerText = avg;
+            }
+            if (bigCnt) bigCnt.innerText = `Based on ${r.length + 189} reviews`;
+        };
+    </script>
+</body>
+</html>

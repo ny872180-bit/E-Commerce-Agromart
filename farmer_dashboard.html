@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Portal | Agro Mart</title>
+    <meta name="description"
+        content="Agro Mart Farmer Dashboard - list your crops, track earnings, and manage inventory.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+    <script>enforceAuth('farmer');</script>
+    <style>
+        body {
+            background: #0f2027;
+            color: #e2e8f0;
+        }
+
+        .farmer-navbar {
+            background: rgba(15, 32, 39, 0.96);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .farmer-navbar .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .sync-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.online {
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+        }
+
+        .status-dot.offline {
+            background: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+        }
+
+        .farmer-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem 1.5rem;
+        }
+
+        .farmer-hero {
+            margin-bottom: 2rem;
+        }
+
+        .farmer-hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.4rem;
+        }
+
+        .farmer-hero p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Earnings Dashboard */
+        .earnings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .earning-card {
+            background: rgba(16, 185, 129, 0.06);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .earning-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .earning-card .ec-label {
+            color: #64748b;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        .earning-card .ec-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #10b981;
+        }
+
+        .earning-card .ec-sub {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* Form Card */
+        .form-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        .form-panel h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-panel label {
+            display: block;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .form-panel input,
+        .form-panel select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-panel input:focus,
+        .form-panel select:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+
+        .form-panel input::placeholder {
+            color: #475569;
+        }
+
+        .form-panel select option {
+            background: #1e293b;
+        }
+
+        .list-btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .list-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.4);
+        }
+
+        /* AI Widget */
+        .ai-widget {
+            display: none;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .ai-widget-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #d8b4fe;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .ai-widget p {
+            font-size: 0.85rem;
+            color: #e9d5ff;
+            line-height: 1.5;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.12), rgba(139, 92, 246, 0.08));
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .inventory-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 1.5rem;
+        }
+
+        .inventory-panel h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #inventoryList {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .earnings-chart-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .earnings-chart-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="farmer-navbar">
+        <div class="logo">🌱 Agro<span style="color:#10b981;">Mart</span> <span
+                style="font-size:0.85rem;color:#64748b;font-weight:400;">| Farmer Portal</span></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div class="sync-indicator">
+                <span class="status-dot online" id="syncDot"></span>
+                <span id="syncText" style="color:#10b981;font-weight:600;">Live Sync</span>
+            </div>
+            <button onclick="window.location.href='login.html'"
+                style="background:rgba(255,255,255,0.06);color:#e2e8f0;border:1px solid rgba(255,255,255,0.12);padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.85rem;display:flex;align-items:center;gap:6px;transition:all 0.2s;"
+                onmouseover="this.style.background='rgba(255,255,255,0.12)'"
+                onmouseout="this.style.background='rgba(255,255,255,0.06)'"><i class="fa-solid fa-arrow-left"></i> Login
+                Page</button>
+            <button
+                style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.85rem;"
+                onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="farmer-container">
+        <div class="farmer-hero fade-in">
+            <h1>Welcome, <span id="farmerName" style="color:#10b981;">Ravi 👋</span></h1>
+            <p>Manage your crops, track earnings, and reach thousands of buyers directly.</p>
+        </div>
+
+        <!-- Earnings Dashboard -->
+        <div class="earnings-grid fade-in">
+            <div class="earning-card">
+                <div class="ec-label">💰 Total Earnings</div>
+                <div class="ec-value" id="totalEarnings">₹24,850</div>
+                <div class="ec-sub">This month • ↑ 14% vs last month</div>
+            </div>
+            <div class="earning-card" style="border-color:rgba(96,165,250,0.25);background:rgba(96,165,250,0.06);">
+                <div class="ec-label">📦 Orders Received</div>
+                <div class="ec-value" style="color:#60a5fa;" id="ordersReceived">47</div>
+                <div class="ec-sub">Active listings: <span id="listingCount">0</span></div>
+            </div>
+            <div class="earning-card" style="border-color:rgba(245,158,11,0.25);background:rgba(245,158,11,0.06);">
+                <div class="ec-label">⭐ Average Rating</div>
+                <div class="ec-value" style="color:#f59e0b;" id="avgRating">4.7</div>
+                <div class="ec-sub">Based on buyer reviews</div>
+            </div>
+        </div>
+
+        <!-- Weekly Earnings Chart -->
+        <div class="earnings-chart-card fade-in" style="margin-bottom:2rem;">
+            <h3>📈 Weekly Earnings Breakdown</h3>
+            <canvas id="earningsChart" style="max-height:180px;"></canvas>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Add Crop Form -->
+            <div class="form-panel fade-in">
+                <h2>📝 New Crop Listing</h2>
+
+                <div class="ai-widget" id="aiWidget">
+                    <div class="ai-widget-title">🤖 AI Market Predictor</div>
+                    <p id="aiInsightText">Analyzing market data...</p>
+                </div>
+
+                <form id="addCROPForm">
+                    <label>Crop Name</label>
+                    <input type="text" id="cropName" required placeholder="e.g. Red Tomatoes" oninput="triggerAI()">
+
+                    <label>Category</label>
+                    <select id="cropType" onchange="triggerAI()">
+                        <option value="vegetables">Vegetables (Perishable)</option>
+                        <option value="fruits">Fruits (Perishable)</option>
+                        <option value="dairy">Dairy (Perishable)</option>
+                        <option value="grains">Grains (Stable)</option>
+                        <option value="mushroom">Mushrooms (Perishable)</option>
+                        <option value="fish">Fish (Perishable)</option>
+                    </select>
+
+                    <label>Harvest Date</label>
+                    <input type="date" id="cropHarvestDate" required>
+
+                    <label>Price per Kg (₹)</label>
+                    <input type="number" id="cropPrice" required placeholder="e.g. 45" min="1">
+
+                    <button type="submit" class="list-btn">
+                        <i class="fa-solid fa-rocket"></i> List to Marketplace
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Stats + Inventory -->
+            <div class="right-panel">
+                <!-- Live Weather Widget -->
+                <div class="weather-card fade-in">
+                    <div style="font-size:2.5rem;">⛅</div>
+                    <div>
+                        <div style="font-size:0.78rem;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;"
+                            id="weatherLocation">📍 Syncing...</div>
+                        <div style="font-size:2rem;font-weight:800;color:#60a5fa;line-height:1.2;" id="weatherTemp">--°C
+                        </div>
+                        <div style="font-size:0.8rem;color:#94a3b8;" id="weatherDesc">Connecting to Open-Meteo API...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory List -->
+                <div class="inventory-panel fade-in">
+                    <h3>Your Live Inventory <span style="font-size:0.8rem;font-weight:400;color:#64748b;">Synced to
+                            buyers</span></h3>
+                    <ul id="inventoryList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const name = localStorage.getItem('userName');
+            if (name) document.getElementById('farmerName').innerText = name.split(' ')[0] + ' 👋';
+
+            renderInventory();
+            fetchLiveWeather();
+            loadEarningsData();
+            // Set default harvest date to today
+            document.getElementById('cropHarvestDate').valueAsDate = new Date();
+        });
+
+        function loadEarningsData() {
+            const e = getEarnings();
+            document.getElementById('totalEarnings').innerText = '₹' + e.totalEarnings.toLocaleString('en-IN');
+            document.getElementById('ordersReceived').innerText = e.ordersReceived;
+            document.getElementById('avgRating').innerText = e.avgRating;
+
+            const ctx = document.getElementById('earningsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Earnings (₹)',
+                        data: e.weekly,
+                        backgroundColor: e.weekly.map((v, i) => i === e.weekly.indexOf(Math.max(...e.weekly)) ? '#10b981' : 'rgba(16,185,129,0.3)'),
+                        borderRadius: 8, borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', callback: v => '₹' + v } },
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('addCROPForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('cropName').value.trim();
+            const type = document.getElementById('cropType').value;
+            const price = parseFloat(document.getElementById('cropPrice').value);
+            const hdate = document.getElementById('cropHarvestDate').value;
+            if (!name || !price || !hdate) return;
+
+            addProductFromFarmer({
+                id: Date.now(),
+                name, category: type, price, harvestDate: hdate,
+                perishable: ['vegetables', 'fruits', 'dairy', 'fish', 'chicken', 'mushroom'].includes(type),
+                seller: localStorage.getItem('userName') || 'Ravi Shankar',
+                reviews: '0 (0 reviews)',
+                image: `https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80`
+            });
+            this.reset();
+            document.getElementById('cropHarvestDate').valueAsDate = new Date();
+            document.getElementById('aiWidget').style.display = 'none';
+        });
+
+        function triggerAI() {
+            const name = document.getElementById('cropName').value;
+            const type = document.getElementById('cropType').value;
+            const widget = document.getElementById('aiWidget');
+            const text = document.getElementById('aiInsightText');
+            if (name.length > 2) {
+                widget.style.display = 'block';
+                const perishable = ['vegetables', 'fruits', 'dairy', 'fish', 'chicken', 'mushroom'].includes(type);
+                if (perishable) {
+                    text.innerHTML = `Market data shows <b>+14% demand</b> for fresh perishable <b>${name}</b> locally. Suggested price range: <b>₹42–₹55/kg</b> for quick sale before spoilage. <span style="color:#f59e0b;">⚠ RMMM R03 Active</span>`;
+                } else {
+                    text.innerHTML = `Global supply for stable goods like <b>${name}</b> is steady. Wholesale buyers are aggressively sourcing. Suggested pricing: <b>₹110–₹130/kg</b>.`;
+                }
+            } else {
+                widget.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('offline', () => {
+            document.getElementById('syncText').innerText = 'Offline (Caching)';
+            document.getElementById('syncText').style.color = '#ef4444';
+            document.getElementById('syncDot').className = 'status-dot offline';
+        });
+        window.addEventListener('online', () => {
+            document.getElementById('syncText').innerText = 'Live Sync';
+            document.getElementById('syncText').style.color = '#10b981';
+            document.getElementById('syncDot').className = 'status-dot online';
+        });
+    </script>
+</body>
+
+</html>

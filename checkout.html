@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agro Mart - Checkout</title>
+    <meta name="description" content="Agro Mart checkout — select payment method and place your order securely.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="app.js"></script>
+    <style>
+        .section-label { font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:0.75rem; }
+        .payment-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem; }
+        .pay-card { border:2px solid var(--border-color);border-radius:14px;padding:1rem 0.5rem;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all 0.2s;font-size:0.78rem;font-weight:600;color:var(--text-muted);background:white; }
+        .pay-card.selected { border-color:var(--primary);color:var(--primary);background:rgba(5,150,105,0.06); }
+        .pay-card i { font-size:1.5rem; }
+        .pay-panel { display:none;animation:fadeIn 0.25s ease; }
+        .pay-panel.active { display:block; }
+        .card-visual { background:linear-gradient(135deg,#1e3a8a,#3b82f6);border-radius:16px;padding:1.5rem;color:white;box-shadow:0 10px 20px rgba(59,130,246,0.3);margin-bottom:1.25rem;overflow:hidden;position:relative; }
+        .card-visual::after { content:'';position:absolute;top:-50px;right:-50px;width:150px;height:150px;background:rgba(255,255,255,0.1);border-radius:50%; }
+        .cc-chip { width:40px;height:30px;background:linear-gradient(135deg,#fcd34d,#f59e0b);border-radius:6px;margin-bottom:1.25rem; }
+        .cc-number { font-size:1.15rem;letter-spacing:2px;font-family:monospace;margin-bottom:1rem; }
+        .cc-details { display:flex;justify-content:space-between;font-size:0.75rem;text-transform:uppercase; }
+        .form-row { display:flex;gap:0.75rem; }
+        .upi-box { background:var(--bg-color);border-radius:14px;padding:1.5rem;text-align:center;margin-bottom:1.25rem; }
+        .upi-apps { display:flex;justify-content:center;gap:1rem;margin-top:1rem; }
+        .upi-app { width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:1.5px solid var(--border-color);cursor:pointer;background:white;transition:transform 0.2s; }
+        .upi-app:hover { transform:scale(1.1); }
+        .upi-app.sel { border-color:var(--primary);box-shadow:0 0 0 3px rgba(5,150,105,0.15); }
+        .cod-box { background:linear-gradient(135deg,rgba(5,150,105,0.06),rgba(52,211,153,0.06));border:1.5px solid rgba(5,150,105,0.2);border-radius:14px;padding:1.5rem;text-align:center;margin-bottom:1.25rem; }
+        .order-summary-row { display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border-color);font-size:0.88rem; }
+        .order-summary-row:last-child { border:none;font-weight:700;font-size:1rem;padding-top:0.75rem; }
+        .success-overlay { display:none;position:fixed;inset:0;background:white;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;animation:fadeIn 0.4s; }
+        .success-overlay.show { display:flex; }
+        .success-circle { width:90px;height:90px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin-bottom:1.5rem;animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes popIn { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+        .cod-warning { background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:0.75rem 1rem;font-size:0.82rem;color:#92400e;margin-bottom:1rem;display:none; }
+        .addr-row { display:grid;grid-template-columns:1fr 1fr;gap:0.75rem; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <button class="icon-btn" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+        <div class="title">Checkout</div>
+        <div style="width:40px;"></div>
+    </header>
+
+    <main class="page-content fade-in" style="padding-bottom:2rem;">
+
+        <!-- Order Summary -->
+        <div class="section-label"><i class="fa-solid fa-receipt"></i> Order Summary</div>
+        <div id="checkoutSummary" style="background:var(--bg-color);border-radius:14px;padding:1rem;margin-bottom:1.5rem;"></div>
+
+        <!-- Delivery Address -->
+        <div class="section-label"><i class="fa-solid fa-location-dot"></i> Delivery Address</div>
+        <div style="margin-bottom:1.5rem;">
+            <div class="form-group">
+                <input type="text" id="addrName" class="form-input" placeholder="Full Name" value="">
+            </div>
+            <div class="form-group addr-row">
+                <input type="text" id="addrPhone" class="form-input" placeholder="Phone Number">
+                <input type="text" id="addrPin" class="form-input" placeholder="PIN Code">
+            </div>
+            <div class="form-group">
+                <input type="text" id="addrStreet" class="form-input" placeholder="House No., Street, Area">
+            </div>
+            <div class="form-group addr-row">
+                <input type="text" id="addrCity" class="form-input" placeholder="City" value="Chennai">
+                <input type="text" id="addrState" class="form-input" placeholder="State" value="Tamil Nadu">
+            </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="section-label"><i class="fa-solid fa-credit-card"></i> Payment Method</div>
+        <div class="payment-grid">
+            <div class="pay-card" id="pm-card" onclick="selectPayment('card')">
+                <i class="fa-regular fa-credit-card"></i>Card
+            </div>
+            <div class="pay-card" id="pm-upi" onclick="selectPayment('upi')">
+                <i class="fa-solid fa-mobile-screen-button"></i>UPI
+            </div>
+            <div class="pay-card selected" id="pm-cod" onclick="selectPayment('cod')">
+                <i class="fa-solid fa-money-bill-wave"></i>COD
+            </div>
+        </div>
+
+        <!-- RMMM: COD fallback warning -->
+        <div class="cod-warning" id="codWarning">
+            <i class="fa-solid fa-triangle-exclamation"></i> Previous payment attempt failed. <b>COD selected as fallback</b> per RMMM R05.
+        </div>
+
+        <!-- Card Panel -->
+        <div class="pay-panel" id="panel-card">
+            <div class="card-visual">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="cc-chip"></div>
+                    <i class="fa-brands fa-cc-mastercard" style="font-size:2rem;color:#ff9800;"></i>
+                </div>
+                <div class="cc-number" id="liveCardNum">**** **** **** ****</div>
+                <div class="cc-details">
+                    <div><div style="opacity:0.7;font-size:0.6rem;">Card Holder</div><div id="liveCardName">Your Name</div></div>
+                    <div><div style="opacity:0.7;font-size:0.6rem;text-align:right;">Valid Thru</div><div id="liveExpiry">MM/YY</div></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Card Holder Name</label>
+                <input type="text" class="form-input" id="cardName" placeholder="e.g. Nitesh Yadav" oninput="document.getElementById('liveCardName').innerText=this.value||'Your Name'">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Card Number</label>
+                <input type="text" class="form-input" id="cardNum" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCard(this)">
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">MM/YY</label>
+                    <input type="text" class="form-input" id="cardExp" placeholder="08/26" maxlength="5" oninput="document.getElementById('liveExpiry').innerText=this.value||'MM/YY'">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">CVV</label>
+                    <input type="password" class="form-input" id="cardCvv" placeholder="***" maxlength="3">
+                </div>
+            </div>
+        </div>
+
+        <!-- UPI Panel -->
+        <div class="pay-panel" id="panel-upi">
+            <div class="upi-box">
+                <div style="font-weight:700;font-size:1rem;margin-bottom:0.4rem;">Pay via UPI</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.75rem;">Select your UPI app</div>
+                <div class="upi-apps">
+                    <div class="upi-app" onclick="selectUpi(this)" title="Google Pay">💚</div>
+                    <div class="upi-app" onclick="selectUpi(this)" title="PhonePe">💜</div>
+                    <div class="upi-app" onclick="selectUpi(this)" title="Paytm">💙</div>
+                    <div class="upi-app" onclick="selectUpi(this)" title="BHIM">🔷</div>
+                </div>
+                <input type="text" class="form-input" id="upiId" placeholder="yourname@upi" style="margin-top:1rem;">
+            </div>
+        </div>
+
+        <!-- COD Panel -->
+        <div class="pay-panel active" id="panel-cod">
+            <div class="cod-box">
+                <i class="fa-solid fa-truck-fast" style="font-size:2.5rem;color:var(--primary);margin-bottom:0.75rem;display:block;"></i>
+                <div style="font-weight:700;font-size:1rem;margin-bottom:0.4rem;">Cash on Delivery</div>
+                <div style="font-size:0.85rem;color:var(--text-muted);">Pay when your fresh produce arrives at your door. Always available as a guaranteed fallback.</div>
+            </div>
+        </div>
+
+        <!-- Place Order -->
+        <button class="btn btn-primary" id="placeOrderBtn" onclick="handlePayment()">
+            <i class="fa-solid fa-lock"></i> PLACE ORDER
+        </button>
+    </main>
+</div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-circle">✓</div>
+    <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:0.5rem;">Order Placed! 🎉</h2>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:0.4rem;" id="successOrderId">Order ID: —</p>
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:2rem;">Estimated delivery: <b>2–4 hours</b></p>
+    <button class="btn btn-primary" style="max-width:280px;" onclick="window.location.href='tracking.html'">
+        <i class="fa-solid fa-location-dot"></i> Track My Order
+    </button>
+    <button class="btn btn-outline" style="max-width:280px;margin-top:0.75rem;" onclick="window.location.href='index.html'">
+        Continue Shopping
+    </button>
+</div>
+
+<script>
+    let selectedPayment = 'cod';
+    let paymentAttempts = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const name = localStorage.getItem('userName') || '';
+        if (name) document.getElementById('addrName').value = name;
+        renderCheckoutSummary();
+        selectPayment('cod');
+    });
+
+    function renderCheckoutSummary() {
+        const container = document.getElementById('checkoutSummary');
+        if (!container) return;
+        let subtotal = 0;
+        if (cart.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);text-align:center;">Your cart is empty.</p>';
+            return;
+        }
+        const rows = cart.map(c => {
+            const p = products.find(pr => pr.id === c.productId);
+            if (!p) return '';
+            const total = p.price * c.qty;
+            subtotal += total;
+            return `<div class="order-summary-row">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <img src="${p.image}" style="width:32px;height:32px;border-radius:6px;object-fit:cover;">
+                    <span>${p.name} ×${c.qty}</span>
+                </div>
+                <span style="font-weight:600;">₹${total.toFixed(2)}</span>
+            </div>`;
+        }).join('');
+        container.innerHTML = rows + `
+            <div class="order-summary-row"><span style="color:var(--text-muted);">Delivery</span><span style="color:var(--success);font-weight:600;">FREE</span></div>
+            <div class="order-summary-row"><span>Total</span><span style="color:var(--primary);">₹${subtotal.toFixed(2)}</span></div>`;
+    }
+
+    function selectPayment(type) {
+        selectedPayment = type;
+        ['card','upi','cod'].forEach(t => {
+            document.getElementById('pm-' + t).classList.toggle('selected', t === type);
+            const panel = document.getElementById('panel-' + t);
+            if (panel) panel.classList.toggle('active', t === type);
+        });
+    }
+
+    function selectUpi(el) {
+        document.querySelectorAll('.upi-app').forEach(e => e.classList.remove('sel'));
+        el.classList.add('sel');
+    }
+
+    function formatCard(input) {
+        let v = input.value.replace(/\D/g,'').substring(0,16);
+        input.value = v.match(/.{1,4}/g)?.join(' ') || v;
+        document.getElementById('liveCardNum').innerText = input.value || '**** **** **** ****';
+    }
+
+    function validatePayment() {
+        if (selectedPayment === 'card') {
+            const num = document.getElementById('cardNum').value.replace(/\s/g,'');
+            const exp = document.getElementById('cardExp').value;
+            const cvv = document.getElementById('cardCvv').value;
+            if (num.length < 16) { showToast('Enter a valid 16-digit card number', 'warning'); return false; }
+            if (exp.length < 5) { showToast('Enter card expiry (MM/YY)', 'warning'); return false; }
+            if (cvv.length < 3) { showToast('Enter 3-digit CVV', 'warning'); return false; }
+        }
+        if (selectedPayment === 'upi') {
+            const upi = document.getElementById('upiId').value.trim();
+            if (!upi.includes('@')) { showToast('Enter a valid UPI ID (e.g. name@upi)', 'warning'); return false; }
+        }
+        if (!document.getElementById('addrStreet').value.trim()) {
+            showToast('Please enter your delivery address', 'warning'); return false;
+        }
+        return true;
+    }
+
+    function handlePayment() {
+        if (cart.length === 0) { showToast('Your cart is empty!', 'warning'); return; }
+        if (!validatePayment()) return;
+
+        const btn = document.getElementById('placeOrderBtn');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+        btn.style.opacity = '0.8';
+        btn.disabled = true;
+
+        // Simulate payment: Card/UPI have 20% random failure to demo COD fallback
+        setTimeout(() => {
+            const willFail = (selectedPayment !== 'cod') && (Math.random() < 0.2);
+            if (willFail) {
+                paymentAttempts++;
+                btn.innerHTML = '<i class="fa-solid fa-lock"></i> PLACE ORDER';
+                btn.style.opacity = '1';
+                btn.disabled = false;
+                showToast('Payment failed! Switching to COD (RMMM R05) 🔄', 'danger');
+                setTimeout(() => {
+                    selectPayment('cod');
+                    document.getElementById('codWarning').style.display = 'block';
+                }, 800);
+            } else {
+                // Success — save order
+                const label = selectedPayment === 'cod' ? 'Cash on Delivery' : selectedPayment === 'upi' ? 'UPI' : 'Credit/Debit Card';
+                const order = placeOrder(label);
+                if (order) {
+                    document.getElementById('successOrderId').innerText = 'Order ID: ' + order.id;
+                    document.getElementById('successOverlay').classList.add('show');
+                    // Store last order id for tracking page
+                    localStorage.setItem('lastOrderId', order.id);
+                }
+            }
+        }, 1800);
+    }
+</script>
+</body>
+</html>

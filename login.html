@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agro Mart - Secure Access</title>
+    <meta name="description" content="Login or register to Agro Mart - India's premier agricultural e-commerce platform connecting farmers and buyers.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="app.js"></script>
+    <style>
+        body { background: linear-gradient(135deg, #064e3b 0%, #065f46 60%, #047857 100%); }
+
+        .app-container { background: transparent; box-shadow: none; }
+
+        .login-hero {
+            padding: 3.5rem 1.5rem 5rem 1.5rem;
+            text-align: center;
+            color: white;
+        }
+
+        .logo-circle {
+            width: 80px; height: 80px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1.5rem auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-hero h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.4rem; }
+        .login-hero p  { font-size: 0.9rem; opacity: 0.8; }
+
+        .form-card {
+            background: white;
+            border-radius: 28px 28px 0 0;
+            padding: 2rem 1.5rem 2.5rem 1.5rem;
+            margin-top: -2rem;
+            flex-grow: 1;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+        }
+
+        .tab-switch {
+            display: flex; gap: 4px;
+            background: #f1f5f9; border-radius: 12px; padding: 4px;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            flex: 1; padding: 0.65rem;
+            border: none; background: transparent;
+            border-radius: 9px; font-weight: 600; font-size: 0.9rem;
+            cursor: pointer; color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: white; color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .form-input {
+            width: 100%; padding: 1rem 1.25rem 1rem 3rem;
+            border-radius: 12px; border: 1.5px solid var(--border-color);
+            background: #f9fafb; font-size: 0.95rem; color: var(--text-main);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5,150,105,0.1); background: white; }
+
+        .input-icon { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        .error-msg { color: var(--danger); font-size: 0.82rem; text-align: center; margin-bottom: 10px; display: none; animation: fadeIn 0.3s; }
+
+        /* Quick Demo Login Buttons */
+        .demo-section { margin-bottom: 1.5rem; }
+        .demo-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.6rem; text-align: center; }
+        .demo-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+
+        .demo-btn {
+            padding: 0.7rem 0.3rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px; background: white;
+            font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            transition: all 0.2s; color: var(--text-main);
+        }
+        .demo-btn span.demo-icon { font-size: 1.3rem; }
+        .demo-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .demo-btn.admin-demo  { border-color: #3b82f6; color: #3b82f6; }
+        .demo-btn.farmer-demo { border-color: var(--primary); color: var(--primary); }
+        .demo-btn.buyer-demo  { border-color: #f59e0b; color: #d97706; }
+
+        .divider { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; color: var(--text-muted); font-size: 0.8rem; }
+        .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border-color); }
+
+        .submit-btn {
+            width: 100%; padding: 1rem; border-radius: 12px; border: none;
+            background: var(--primary); color: white; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px;
+        }
+        .submit-btn:hover { background: var(--primary-dark); }
+        .submit-btn:active { transform: scale(0.98); }
+
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes slideUp { from { opacity:0; transform:translateX(-50%) translateY(20px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="app-container fade-in" style="min-height:100vh;display:flex;flex-direction:column;">
+        <div class="login-hero">
+            <div class="logo-circle">🌱</div>
+            <h1>AGRO MART</h1>
+            <p>Farm Fresh. Delivered Direct.</p>
+        </div>
+
+        <div class="form-card">
+            <div class="tab-switch">
+                <button class="tab-btn active" id="loginTab" onclick="setMode('login')">Sign In</button>
+                <button class="tab-btn" id="registerTab" onclick="setMode('register')">Create Account</button>
+            </div>
+
+            <!-- Quick Demo Login -->
+            <div class="demo-section">
+                <div class="demo-label">⚡ Quick Demo Access</div>
+                <div class="demo-grid">
+                    <button class="demo-btn admin-demo" onclick="quickLogin('admin')">
+                        <span class="demo-icon">🛡️</span> Admin
+                    </button>
+                    <button class="demo-btn farmer-demo" onclick="quickLogin('farmer')">
+                        <span class="demo-icon">👨‍🌾</span> Farmer
+                    </button>
+                    <button class="demo-btn buyer-demo" onclick="quickLogin('buyer')">
+                        <span class="demo-icon">🛒</span> Buyer
+                    </button>
+                </div>
+            </div>
+
+            <div class="divider">or sign in manually</div>
+
+            <div class="error-msg" id="errorMsg">Invalid credentials. Try again.</div>
+
+            <form id="authForm">
+                <div id="registerFields" style="display:none;margin-bottom:1rem;">
+                    <div style="position:relative;">
+                        <i class="fa-regular fa-user input-icon"></i>
+                        <input type="text" id="regName" class="form-input" placeholder="Full Name">
+                    </div>
+                </div>
+
+                <div style="position:relative;margin-bottom:1rem;">
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <input type="email" id="loginId" class="form-input" placeholder="Email address" required>
+                </div>
+
+                <div style="position:relative;margin-bottom:0.5rem;">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="loginPass" class="form-input" placeholder="Password" required>
+                </div>
+
+                <div id="loginAddons" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;margin-top:0.5rem;">
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text-muted);cursor:pointer;">
+                        <input type="checkbox" checked style="accent-color:var(--primary);"> Keep me signed in
+                    </label>
+                    <a href="#" style="font-size:0.82rem;color:var(--text-muted);text-decoration:none;">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">SIGN IN</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+
+        function setMode(mode) {
+            isLoginMode = (mode === 'login');
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('loginTab').classList.toggle('active', isLoginMode);
+            document.getElementById('registerTab').classList.toggle('active', !isLoginMode);
+            document.getElementById('registerFields').style.display = isLoginMode ? 'none' : 'block';
+            document.getElementById('loginAddons').style.display = isLoginMode ? 'flex' : 'none';
+            document.getElementById('submitBtn').innerText = isLoginMode ? 'SIGN IN' : 'CREATE ACCOUNT';
+            if (!isLoginMode) document.getElementById('regName').setAttribute('required','true');
+            else document.getElementById('regName').removeAttribute('required');
+        }
+
+        function quickLogin(role) {
+            const creds = {
+                admin:  { email: 'admin@agromart.com',  pass: 'admin123', name: 'Admin Root',     dest: 'admin.html' },
+                farmer: { email: 'farmer@agromart.com', pass: 'farm123',  name: 'Ravi Shankar',   dest: 'farmer_dashboard.html' },
+                buyer:  { email: 'buyer@agromart.com',  pass: 'buy123',   name: 'Louis Anderson', dest: 'index.html' }
+            };
+            const c = creds[role];
+            document.getElementById('loginId').value = c.email;
+            document.getElementById('loginPass').value = c.pass;
+            const btn = event.target.closest('.demo-btn');
+            if(btn) { btn.innerHTML = '<span class="demo-icon">⏳</span> Loading...'; }
+            setTimeout(() => {
+                localStorage.setItem('userType', role);
+                localStorage.setItem('userName', c.name);
+                window.location.href = c.dest;
+            }, 400);
+        }
+
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('errorMsg');
+            errEl.style.display = 'none';
+            const email = document.getElementById('loginId').value.trim();
+            const pass  = document.getElementById('loginPass').value;
+            let users = JSON.parse(localStorage.getItem('registered_users')) || [];
+
+            const btn = document.getElementById('submitBtn');
+            const orig = btn.innerText;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            btn.style.opacity = '0.8';
+
+            setTimeout(() => {
+                if (isLoginMode) {
+                    const user = users.find(u => u.email === email && u.pass === pass);
+                    if (user) {
+                        localStorage.setItem('userType', user.role || 'buyer');
+                        localStorage.setItem('userName', user.name);
+                        const dest = user.role === 'admin' ? 'admin.html' : user.role === 'farmer' ? 'farmer_dashboard.html' : 'index.html';
+                        window.location.href = dest;
+                    } else {
+                        btn.innerHTML = orig; btn.style.opacity = '1';
+                        errEl.innerText = 'Invalid email or password.';
+                        errEl.style.display = 'block';
+                    }
+                } else {
+                    if (users.find(u => u.email === email)) {
+                        btn.innerHTML = orig; btn.style.opacity = '1';
+                        errEl.innerText = 'This email is already registered.';
+                        errEl.style.display = 'block';
+                    } else {
+                        const name = document.getElementById('regName').value || email.split('@')[0];
+                        users.push({ email, pass, name, role: 'buyer' });
+                        localStorage.setItem('registered_users', JSON.stringify(users));
+                        localStorage.setItem('userType', 'buyer');
+                        localStorage.setItem('userName', name);
+                        window.location.href = 'index.html';
+                    }
+                }
+            }, 600);
+        });
+    </script>
+</body>
+</html>

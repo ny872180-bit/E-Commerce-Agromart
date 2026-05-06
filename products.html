@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agro Mart - Products</title>
+    <meta name="description" content="Browse fresh farm produce by category on Agro Mart.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="app.js"></script>
+    <style>
+        .product-list-item { display:flex;align-items:center;gap:1rem;padding:0.85rem;border:1px solid var(--border-color);border-radius:14px;margin-bottom:0.75rem;background:white;cursor:pointer;transition:box-shadow 0.2s,transform 0.15s; }
+        .product-list-item:hover { box-shadow:0 4px 16px rgba(0,0,0,0.08);transform:translateY(-1px); }
+        .product-list-image { width:72px;height:72px;border-radius:12px;overflow:hidden;flex-shrink:0;background:var(--bg-color); }
+        .product-list-image img { width:100%;height:100%;object-fit:cover; }
+        .product-list-details { flex:1; }
+        .pr-title { font-weight:700;font-size:0.92rem;margin-bottom:2px; }
+        .pr-price { font-size:1rem;font-weight:800;color:var(--primary); }
+        .pr-unit { font-size:0.72rem;color:var(--text-muted); }
+        .pr-reviews { font-size:0.75rem;color:var(--text-muted);margin-top:2px; }
+        .pr-add-btn { background:var(--primary);color:white;border:none;width:36px;height:36px;border-radius:10px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s; }
+        .pr-add-btn:hover { background:var(--primary-dark); }
+        .filter-chip { padding:0.4rem 1rem;border:1.5px solid var(--border-color);border-radius:20px;font-size:0.8rem;font-weight:600;cursor:pointer;background:white;color:var(--text-muted);transition:all 0.2s;white-space:nowrap; }
+        .filter-chip.active { border-color:var(--primary);color:var(--primary);background:rgba(5,150,105,0.07); }
+        .filters-row { display:flex;gap:0.5rem;overflow-x:auto;padding-bottom:0.5rem;-ms-overflow-style:none;scrollbar-width:none;margin-bottom:1rem; }
+        .filters-row::-webkit-scrollbar { display:none; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header class="top-bar">
+        <button class="icon-btn" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+        <div class="title" id="pageTitle">All Products</div>
+        <button class="icon-btn" style="position:relative;" onclick="window.location.href='cart.html'">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="cart-badge" id="navCartCount" style="position:absolute;top:4px;right:4px;background:var(--warning);color:white;border-radius:50%;font-size:0.62rem;font-weight:800;width:18px;height:18px;display:none;justify-content:center;align-items:center;border:2px solid white;">0</span>
+        </button>
+    </header>
+
+    <main class="page-content fade-in">
+        <!-- Search -->
+        <div class="search-container mb-3">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search products..." oninput="filterProducts()">
+        </div>
+
+        <!-- Filter chips -->
+        <div class="filters-row" id="filterChips"></div>
+
+        <!-- Sort row -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <span style="font-size:0.82rem;color:var(--text-muted);" id="resultCount">Loading...</span>
+            <select id="sortSelect" onchange="filterProducts()" style="border:1px solid var(--border-color);border-radius:8px;padding:4px 8px;font-size:0.8rem;background:white;cursor:pointer;">
+                <option value="default">Default</option>
+                <option value="price_asc">Price: Low → High</option>
+                <option value="price_desc">Price: High → Low</option>
+                <option value="name">Name A–Z</option>
+            </select>
+        </div>
+
+        <div id="productListContainer"></div>
+    </main>
+
+    <nav class="bottom-nav" style="justify-content:space-between;padding:0.5rem 1.5rem;border-top:1px solid var(--border-color);">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house" style="font-size:1.25rem;"></i></a>
+        <a href="categories.html" class="nav-item active"><i class="fa-solid fa-border-all" style="font-size:1.25rem;"></i></a>
+        <div style="position:relative;margin-top:-28px;">
+            <a href="cart.html" style="background:var(--primary);color:white;width:54px;height:54px;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 12px rgba(5,150,105,0.45);text-decoration:none;">
+                <i class="fa-solid fa-cart-shopping" style="font-size:1.25rem;"></i>
+                <span class="cart-badge" style="position:absolute;top:0;right:0;background:var(--warning);color:white;border-radius:50%;font-size:0.62rem;font-weight:800;width:18px;height:18px;display:none;justify-content:center;align-items:center;border:2px solid white;">0</span>
+            </a>
+        </div>
+        <a href="#" class="nav-item"><i class="fa-solid fa-heart" style="font-size:1.25rem;"></i></a>
+        <a href="tracking.html" class="nav-item"><i class="fa-solid fa-user" style="font-size:1.25rem;"></i></a>
+    </nav>
+</div>
+
+<script>
+    const ALL_CATS = ['all','fruits','vegetables','dairy','grains','mushroom','fish','chicken'];
+    let activeCategory = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        const cat = params.get('cat') || 'all';
+        activeCategory = cat;
+        buildChips();
+        filterProducts();
+        updateCartBadges();
+        const titleEl = document.getElementById('pageTitle');
+        if (titleEl) titleEl.innerText = cat === 'all' ? 'All Products' : cat.charAt(0).toUpperCase() + cat.slice(1);
+    });
+
+    function buildChips() {
+        const row = document.getElementById('filterChips');
+        if (!row) return;
+        row.innerHTML = ALL_CATS.map(c => {
+            const label = c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1);
+            return `<button class="filter-chip ${c===activeCategory?'active':''}" onclick="setCat('${c}')">${label}</button>`;
+        }).join('');
+    }
+
+    function setCat(cat) {
+        activeCategory = cat;
+        buildChips();
+        const titleEl = document.getElementById('pageTitle');
+        if (titleEl) titleEl.innerText = cat === 'all' ? 'All Products' : cat.charAt(0).toUpperCase() + cat.slice(1);
+        filterProducts();
+    }
+
+    function filterProducts() {
+        const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+        const sort = document.getElementById('sortSelect')?.value || 'default';
+        const container = document.getElementById('productListContainer');
+        const countEl = document.getElementById('resultCount');
+        if (!container) return;
+
+        let filtered = activeCategory === 'all' ? [...products] : products.filter(p => p.category === activeCategory);
+        if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+        if (sort === 'price_asc') filtered.sort((a,b) => a.price - b.price);
+        else if (sort === 'price_desc') filtered.sort((a,b) => b.price - a.price);
+        else if (sort === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name));
+
+        if (countEl) countEl.innerText = `${filtered.length} product${filtered.length !== 1 ? 's' : ''} found`;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div style="text-align:center;padding:3rem 1rem;color:var(--text-muted);"><i class="fa-solid fa-magnifying-glass" style="font-size:2.5rem;opacity:0.3;display:block;margin-bottom:1rem;"></i><p>No products found for "<b>${query || activeCategory}</b>"</p></div>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map((p, idx) => `
+        <div class="product-list-item fade-in" style="animation-delay:${idx*0.04}s;" onclick="window.location.href='product_detail.html?id=${p.id}'">
+            <div class="product-list-image"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
+            <div class="product-list-details">
+                <div class="pr-title">${p.name}</div>
+                <div class="pr-price-row"><span class="pr-price">₹${p.price}</span><span class="pr-unit"> /kg</span></div>
+                <div class="pr-reviews"><i class="fa-solid fa-star" style="color:var(--warning);font-size:0.7rem;"></i> ${p.reviews} • <span style="color:var(--primary);font-size:0.72rem;">By ${p.seller||'Local Farm'}</span></div>
+            </div>
+            <button class="pr-add-btn" onclick="addToCart(${p.id},1,event)"><i class="fa-solid fa-cart-plus"></i></button>
+        </div>`).join('');
+    }
+</script>
+</body>
+</html>

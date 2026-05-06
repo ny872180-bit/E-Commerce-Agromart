@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agro Mart - Categories</title>
+    <meta name="description" content="Browse all product categories at Agro Mart — fruits, vegetables, dairy, grains and more.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="app.js"></script>
+    <style>
+        .category-grid { display:grid;grid-template-columns:1fr 1fr;gap:1rem; }
+        .cat-card { border-radius:20px;padding:1.5rem 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:white;transition:transform 0.2s,box-shadow 0.2s;cursor:pointer;position:relative;overflow:hidden; }
+        .cat-card:active { transform:scale(0.95); }
+        .cat-card:hover { transform:translateY(-3px);box-shadow:0 12px 25px rgba(0,0,0,0.18); }
+        .cat-icon { font-size:2.5rem;margin-bottom:0.4rem; }
+        .cat-title { font-weight:700;font-size:1rem;margin-bottom:0.2rem; }
+        .cat-count { font-size:0.75rem;opacity:0.85; }
+        .cat-card::after { content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;background:rgba(255,255,255,0.15);border-radius:50%; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header class="top-bar">
+        <button class="icon-btn" onclick="window.history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+        <div class="title">Categories</div>
+        <button class="icon-btn" style="position:relative;" onclick="window.location.href='cart.html'">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="cart-badge" id="navCartCount" style="position:absolute;top:4px;right:4px;background:var(--warning);color:white;border-radius:50%;font-size:0.62rem;font-weight:800;width:18px;height:18px;display:none;justify-content:center;align-items:center;border:2px solid white;">0</span>
+        </button>
+    </header>
+
+    <main class="page-content fade-in">
+        <div class="category-grid" id="categoryGrid"></div>
+    </main>
+
+    <nav class="bottom-nav" style="justify-content:space-between;padding:0.5rem 1.5rem;border-top:1px solid var(--border-color);">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house" style="font-size:1.25rem;"></i></a>
+        <a href="categories.html" class="nav-item active"><i class="fa-solid fa-border-all" style="font-size:1.25rem;"></i></a>
+        <div style="position:relative;margin-top:-28px;">
+            <a href="cart.html" style="background:var(--primary);color:white;width:54px;height:54px;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 12px rgba(5,150,105,0.45);text-decoration:none;">
+                <i class="fa-solid fa-cart-shopping" style="font-size:1.25rem;"></i>
+                <span class="cart-badge" style="position:absolute;top:0;right:0;background:var(--warning);color:white;border-radius:50%;font-size:0.62rem;font-weight:800;width:18px;height:18px;display:none;justify-content:center;align-items:center;border:2px solid white;">0</span>
+            </a>
+        </div>
+        <a href="#" class="nav-item"><i class="fa-solid fa-heart" style="font-size:1.25rem;"></i></a>
+        <a href="tracking.html" class="nav-item"><i class="fa-solid fa-user" style="font-size:1.25rem;"></i></a>
+    </nav>
+</div>
+
+<script>
+    const CATEGORIES = [
+        { key:'fruits',     label:'Fruits',      icon:'🍇', bg:'linear-gradient(135deg,#38bdf8,#0284c7)' },
+        { key:'vegetables', label:'Vegetables',   icon:'🥦', bg:'linear-gradient(135deg,#4ade80,#16a34a)' },
+        { key:'dairy',      label:'Dairy',        icon:'🥛', bg:'linear-gradient(135deg,#f472b6,#db2777)' },
+        { key:'grains',     label:'Grains',       icon:'🌾', bg:'linear-gradient(135deg,#fcd34d,#d97706)' },
+        { key:'mushroom',   label:'Mushrooms',    icon:'🍄', bg:'linear-gradient(135deg,#c084fc,#7c3aed)' },
+        { key:'fish',       label:'Fish',         icon:'🐟', bg:'linear-gradient(135deg,#2dd4bf,#0d9488)' },
+        { key:'chicken',    label:'Poultry',      icon:'🍗', bg:'linear-gradient(135deg,#fb923c,#c2410c)' },
+        { key:'all',        label:'All Items',    icon:'🛒', bg:'linear-gradient(135deg,#94a3b8,#475569)' }
+    ];
+
+    function renderCategories() {
+        const grid = document.getElementById('categoryGrid');
+        if (!grid) return;
+        grid.innerHTML = CATEGORIES.map((cat, i) => {
+            const count = cat.key === 'all'
+                ? products.length
+                : products.filter(p => p.category === cat.key).length;
+            return `<a href="products.html?cat=${cat.key}" class="cat-card fade-in" style="background:${cat.bg};animation-delay:${i*0.06}s;">
+                <div class="cat-icon">${cat.icon}</div>
+                <div class="cat-title">${cat.label}</div>
+                <div class="cat-count">${count} Item${count !== 1 ? 's' : ''}</div>
+            </a>`;
+        }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderCategories();
+        updateCartBadges();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agro Mart - Home</title>
+    <meta name="description" content="Agro Mart - Shop fresh farm produce directly from Indian farmers. Best prices, fastest delivery.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="app.js"></script>
+    <script>enforceAuth('buyer');</script>
+    <style>
+        /* Flash Sale Banner */
+        .flash-banner {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-radius: 14px; padding: 0.75rem 1rem;
+            display: flex; align-items: center; gap: 10px;
+            color: white; margin-bottom: 1rem; animation: flashPulse 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+        .flash-banner .flash-icon { font-size: 1.4rem; }
+        .flash-banner .flash-title { font-weight: 700; font-size: 0.92rem; }
+        .flash-banner .flash-sub   { font-size: 0.76rem; opacity: 0.9; }
+        @keyframes flashPulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3);} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0);} }
+
+        /* Product list card override */
+        .product-list-item {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.75rem; border: 1px solid var(--border-color);
+            border-radius: 14px; margin-bottom: 0.75rem;
+            background: white; cursor: pointer; transition: box-shadow 0.2s;
+        }
+        .product-list-image { width:70px;height:70px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--bg-color); }
+        .product-list-image img { width:100%;height:100%;object-fit:cover; }
+        .product-list-details { flex:1; }
+        .pr-title  { font-weight:700;font-size:0.9rem;margin-bottom:2px; }
+        .pr-price  { font-size:1rem;font-weight:800;color:var(--primary); }
+        .pr-unit   { font-size:0.75rem;color:var(--text-muted); }
+        .pr-reviews{ font-size:0.75rem;color:var(--text-muted);margin-top:2px; }
+        .pr-add-btn{ background:var(--primary);color:white;border:none;width:36px;height:36px;border-radius:10px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+        .fav-badge { display:none; }
+
+        @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <img src="https://i.pravatar.cc/150?img=11" alt="Profile" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);">
+                <div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Good Evening 🌙</div>
+                    <div id="headerUserName" style="font-weight:700;font-size:0.95rem;">Louis A. 👋</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button class="icon-btn" style="position:relative;" onclick="window.location.href='cart.html'">
+                    <i class="fa-regular fa-bell"></i>
+                    <span style="position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--warning);border-radius:50%;border:2px solid white;"></span>
+                </button>
+                <button onclick="logout()" title="Switch Role / Logout" style="background:rgba(239,68,68,0.08);color:#ef4444;border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:7px 12px;font-size:0.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.18)'" onmouseout="this.style.background='rgba(239,68,68,0.08)'">
+                    <i class="fa-solid fa-right-left"></i> Switch
+                </button>
+            </div>
+        </header>
+
+        <main class="page-content fade-in">
+
+            <!-- Live Search -->
+            <div class="search-container mb-4">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search vegetables, fruits, grains..." oninput="liveSearch(this.value)">
+                <i class="fa-solid fa-sliders filter-icon" style="color:var(--primary);" onclick="clearSearch()"></i>
+            </div>
+
+            <!-- RMMM R03 Contingency: Flash Sale Banner (auto triggers for perishables) -->
+            <div class="flash-banner mb-4" onclick="showToast('Flash sale applied! 25% OFF perishables 🔥','success')">
+                <span class="flash-icon">⚡</span>
+                <div>
+                    <div class="flash-title">FLASH SALE — Perishables Clearance</div>
+                    <div class="flash-sub">Unsold fresh produce — up to 25% OFF. Today only!</div>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="margin-left:auto;opacity:0.7;"></i>
+            </div>
+
+            <!-- Promo Banner -->
+            <div class="promo-banner mb-4">
+                <div style="z-index:2;">
+                    <h3>Farm Fresh! 🌾</h3>
+                    <p>Get 20% OFF<br>Organic Berries!</p>
+                    <button class="promo-btn" onclick="showToast('Coupon BERRY20 applied! 🎉','success')">Shop Now</button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?q=80&w=200&auto=format&fit=crop" class="promo-img" alt="Berries">
+            </div>
+
+            <!-- Categories -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fw-bold" style="font-size:1.1rem;">Categories</h2>
+                <a href="categories.html" class="text-primary text-decoration-none" style="font-size:0.82rem;font-weight:600;">See All <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+            <div class="categories-row mb-4">
+                <a href="#" class="category-item" onclick="filterCategory('fruits')">
+                    <div class="category-icon-bg" style="background:#d1fae5;color:#059669;">🍎</div>Fruits
+                </a>
+                <a href="#" class="category-item" onclick="filterCategory('vegetables')">
+                    <div class="category-icon-bg" style="background:#d1fae5;color:#059669;">🥦</div>Veggies
+                </a>
+                <a href="#" class="category-item" onclick="filterCategory('dairy')">
+                    <div class="category-icon-bg" style="background:#e0f2fe;color:#0284c7;">🥛</div>Dairy
+                </a>
+                <a href="#" class="category-item" onclick="filterCategory('grains')">
+                    <div class="category-icon-bg" style="background:#fef3c7;color:#d97706;">🌾</div>Grains
+                </a>
+                <a href="#" class="category-item" onclick="filterCategory('mushroom')">
+                    <div class="category-icon-bg" style="background:#f3e8ff;color:#7c3aed;">🍄</div>Mushrooms
+                </a>
+                <a href="#" class="category-item" onclick="filterCategory('fish')">
+                    <div class="category-icon-bg" style="background:#e0e7ff;color:#4f46e5;">🐟</div>Fish
+                </a>
+            </div>
+
+            <!-- Popular Deals -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fw-bold" style="font-size:1.1rem;" id="sectionTitle">Popular Deals</h2>
+                <button id="clearBtn" onclick="clearSearch()" style="display:none;background:none;border:none;color:var(--primary);font-size:0.82rem;font-weight:600;cursor:pointer;">Clear ✕</button>
+            </div>
+
+            <div class="product-grid mb-5" id="homeProductGrid">
+                <!-- Rendered by app.js -->
+            </div>
+
+        </main>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav" style="justify-content:space-between;padding:0.5rem 1.5rem;border-top:1px solid var(--border-color);">
+            <a href="index.html" class="nav-item active"><i class="fa-solid fa-house mb-1" style="font-size:1.25rem;"></i></a>
+            <a href="categories.html" class="nav-item"><i class="fa-solid fa-border-all mb-1" style="font-size:1.25rem;"></i></a>
+            <div style="position:relative;margin-top:-28px;">
+                <a href="cart.html" style="background:var(--primary);color:white;width:54px;height:54px;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 12px rgba(5,150,105,0.45);text-decoration:none;">
+                    <i class="fa-solid fa-cart-shopping" style="font-size:1.25rem;"></i>
+                    <span class="cart-badge" id="navCartCount" style="position:absolute;top:0;right:0;background:var(--warning);color:white;border-radius:50%;font-size:0.62rem;font-weight:800;width:18px;height:18px;display:none;justify-content:center;align-items:center;border:2px solid white;">0</span>
+                </a>
+            </div>
+            <a href="#" class="nav-item"><i class="fa-solid fa-heart mb-1" style="font-size:1.25rem;"></i></a>
+            <a href="tracking.html" class="nav-item"><i class="fa-solid fa-user mb-1" style="font-size:1.25rem;"></i></a>
+        </nav>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const name = localStorage.getItem('userName');
+            if (name) document.getElementById('headerUserName').innerText = name.split(' ')[0] + ' 👋';
+            renderHomeProducts();
+            updateCartBadges();
+        });
+
+        function liveSearch(query) {
+            const clearBtn = document.getElementById('clearBtn');
+            const title    = document.getElementById('sectionTitle');
+            if (query.length > 0) {
+                clearBtn.style.display = 'inline';
+                title.innerText = `Results for "${query}"`;
+                renderHomeProducts(query);
+            } else {
+                clearSearch();
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearBtn').style.display = 'none';
+            document.getElementById('sectionTitle').innerText = 'Popular Deals';
+            renderHomeProducts();
+        }
+
+        function filterCategory(cat) {
+            document.getElementById('sectionTitle').innerText = cat.charAt(0).toUpperCase() + cat.slice(1);
+            document.getElementById('clearBtn').style.display = 'inline';
+            renderHomeProducts(cat);
+        }
+    </script>
+</body>
+</html>
